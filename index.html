@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+  <h2>🌦 Weather App</h2>
+
+  <div class="search-box">
+    <input type="text" id="cityInput" placeholder="Enter city name..." />
+    <button onclick="getWeather()">Search</button>
+  </div>
+
+  <div id="weatherCard" class="card hidden">
+    <h3 id="cityName"></h3>
+    <img id="weatherIcon" />
+    <p id="temp"></p>
+    <p id="desc"></p>
+    <p id="humidity"></p>
+    <p id="wind"></p>
+  </div>
+
+  <p id="error" class="error"></p>
+</div>
+
+<script>
+async function getWeather() {
+  const city = document.getElementById("cityInput").value;
+  if (!city) return alert("Please enter a city!");
+
+  const res = await fetch(`/api/weather?city=${city}`);
+  const data = await res.json();
+
+  if (data.error) {
+    document.getElementById("error").textContent = data.error;
+    document.getElementById("weatherCard").classList.add("hidden");
+    return;
+  }
+
+  document.getElementById("error").textContent = "";
+
+  document.getElementById("cityName").textContent = data.name;
+  document.getElementById("weatherIcon").src =
+    `https://openweathermap.org/img/wn/${data.icon}@2x.png`;
+
+  document.getElementById("temp").textContent = `🌡 Temperature: ${data.temp}°C`;
+  document.getElementById("desc").textContent = `☁ Condition: ${data.description}`;
+  document.getElementById("humidity").textContent = `💧 Humidity: ${data.humidity}%`;
+  document.getElementById("wind").textContent = `💨 Wind: ${data.wind} m/s`;
+
+  document.getElementById("weatherCard").classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
